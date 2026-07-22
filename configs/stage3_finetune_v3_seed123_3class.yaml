@@ -1,0 +1,126 @@
+data_dir: D:/AI_Project/new_data
+pretrain_ecg_train: D:/AI_Project/new_data/train_matched.h5
+pretrain_ecg_val: D:/AI_Project/new_data/val_matched.h5
+pretrain_ecg_train_shards: D:/AI_Project/new_data/pretrain_ecg_train_shards
+train_matched: D:/AI_Project/new_data/train_matched.h5
+val_matched: D:/AI_Project/new_data/val_matched.h5
+test_matched: D:/AI_Project/new_data/val_matched.h5
+pretrained_checkpoint: D:/AI_Project/cardiac_ecg_diagnosis/checkpoints/final_ecg_model_contrastive.pt.bak
+ecg_key: ecg
+cxr_key: images
+label_key: labels
+fs: 500
+signal_length: 1000
+ecg_input_channels: 12
+cxr_input_size: 224
+num_classes: 3
+class_names:
+- Cardiomegaly
+- Effusion
+- Atelectasis
+cudnn_benchmark: true
+allow_tf32: true
+use_gpu_augmentation: true
+use_compile: false
+augmentation_mode: weak
+augmentation_apply:
+- scale_amp
+- baseline
+- noise
+augmentation_prob: 0.3
+ecg_encoder:
+  strategy: contrastive
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+ecg_encoder_mae:
+  strategy: mae
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+cxr_encoder:
+  backbone: resnet50
+  pretrained: true
+  feature_dim: 512
+ecg_proj:
+  input_dim: 512
+  hidden_dim: 256
+  output_dim: 128
+cxr_proj:
+  input_dim: 512
+  hidden_dim: 256
+  output_dim: 128
+classifier:
+  class: ClassificationHead
+  input_dim: 512
+  num_classes: 3
+  dropout: 0.3
+mae:
+  img_size:
+  - 12
+  - 1000
+  patch_size:
+  - 1
+  - 20
+  embed_dim: 768
+  encoder_depth: 12
+  encoder_num_heads: 12
+  decoder_embed_dim: 512
+  decoder_depth: 8
+  decoder_num_heads: 16
+  mask_ratio: 0.75
+prototype_loss:
+  num_classes: 3
+  feature_dim: 128
+  temperature: 0.07
+temperature: 0.07
+ahnp_beta: 1.0
+ecg_contrastive_epochs: 20
+mae_epochs: 20
+cxr_pretrain_epochs: 20
+alignment_epochs: 20
+finetune_epochs: 30
+ecg_pretrain_lr: 0.001
+mae_lr: 0.00015
+cxr_pretrain_lr: 0.0001
+alignment_lr: 0.0001
+finetune_lr: 0.0001
+batch_size: 512
+num_workers: 0
+prefetch_factor: 2
+use_shards: true
+shard_size: 5000
+num_samples: null
+num_samples_val: null
+deterministic: true
+seed: 42
+use_warmup: true
+warmup_epochs: 3
+gradient_clip: 1.0
+use_amp: true
+pin_memory: true
+finetune_loss:
+  type: bce
+label_smoothing: 0.0
+positive_sample_weight: 3.0
+early_stopping:
+  patience: 8
+  min_delta: 1.0e-05
+  save_best_state: true
+pass_criteria:
+  min_macro_auroc: 0.7
+  min_macro_auprc: 0.35
+  min_macro_f1: 0.3
+device: cuda
+checkpoint_dir: ./checkpoints
+output_dir: ./outputs
+finetune_checkpoint_dir: ./checkpoints/seed123_3class
+finetune_output_dir: ./outputs/seed123_3class

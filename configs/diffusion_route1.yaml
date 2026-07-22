@@ -1,0 +1,186 @@
+# Configuration for Diffusion Route 1: freeze diffusion transformer/decoder,
+# train only the ECG encoder.  Uses larger batch + AMP to keep the GPU busy
+# while staying within the 16 GB budget of the laptop RTX 5080.
+
+# Data paths
+data_dir: "D:/MIMIC"
+pretrain_ecg_train: "D:/AI_Project/cromotex/data/mimic/pretrain_ecg_train.h5"
+pretrain_ecg_val: "D:/AI_Project/cromotex/data/mimic/pretrain_ecg_val.h5"
+pretrain_ecg_train_shards: "D:/AI_Project/cromotex/data/mimic/pretrain_ecg_train_shards"
+train_matched: "D:/AI_Project/new_data/train_matched.h5"
+val_matched: "D:/AI_Project/new_data/val_matched.h5"
+test_matched: "D:/AI_Project/new_data/val_matched.h5"
+
+# Data keys
+ecg_key: "ecg"
+cxr_key: "images"
+label_key: "labels"
+
+# Data dimensions
+fs: 500
+signal_length: 1000
+ecg_input_channels: 12
+cxr_input_size: 224
+num_classes: 5
+class_names:
+  - "Cardiomegaly"
+  - "Effusion"
+  - "Edema"
+  - "Atelectasis"
+  - "Consolidation"
+
+# Model architecture
+ecg_encoder:
+  strategy: "contrastive"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+
+ecg_encoder_mae:
+  strategy: "mae"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+
+cxr_encoder:
+  backbone: "resnet50"
+  pretrained: true
+  feature_dim: 512
+
+ecg_proj:
+  input_dim: 512
+  hidden_dim: 256
+  output_dim: 128
+
+cxr_proj:
+  input_dim: 512
+  hidden_dim: 256
+  output_dim: 128
+
+classifier:
+  class: "ClassificationHead"
+  input_dim: 512
+  num_classes: 5
+  dropout: 0.3
+
+mae:
+  img_size: [12, 1000]
+  patch_size: [1, 20]
+  embed_dim: 768
+  encoder_depth: 12
+  encoder_num_heads: 12
+  decoder_embed_dim: 512
+  decoder_depth: 8
+  decoder_num_heads: 16
+  mask_ratio: 0.75
+
+# Diffusion (strategy 3 — independent option)
+ecg_encoder_diffusion:
+  strategy: "mae"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+
+diffusion:
+  img_size: [12, 1000]
+  patch_size: [1, 20]
+  embed_dim: 768
+  encoder_depth: 12
+  encoder_num_heads: 12
+  decoder_embed_dim: 512
+  decoder_depth: 8
+  decoder_num_heads: 16
+  diffusion_depth: 6
+  diffusion_num_heads: 12
+  num_timesteps: 1000
+  beta_schedule: "cosine"
+
+diffusion_signal_aux_weight: 0.0
+# Compressed for 3-hour target: 5 epochs pretraining.
+diffusion_epochs: 5
+diffusion_lr: 1.5e-4
+
+prototype_loss:
+  num_classes: 5
+  feature_dim: 128
+  temperature: 0.07
+
+# Training hyperparameters
+temperature: 0.07
+ahnp_beta: 1.0
+
+ecg_contrastive_epochs: 20
+mae_epochs: 20
+cxr_pretrain_epochs: 20
+alignment_epochs: 3
+finetune_epochs: 15
+
+ecg_pretrain_lr: 1.0e-3
+mae_lr: 1.5e-4
+cxr_pretrain_lr: 1.0e-4
+alignment_lr: 1.0e-4
+finetune_lr: 5.0e-5
+
+# Use streamed H5 dataset to avoid loading the full 26GB file into RAM.
+use_in_memory_pretrain: false
+
+# Stability-first: workers disabled on Windows to avoid I/O stalls; batch increased
+# to 12 now that memory headroom is confirmed (18+ GB free, GPU ~60 % util).
+batch_size: 8
+pretrain_batch_size: 8
+num_workers: 0
+prefetch_factor: 2
+
+# Use sharded H5 for faster multi-worker loading
+use_shards: false
+shard_size: 5000
+
+# For quick testing, limit number of samples per dataset (null = use all).
+# Compressed for 3-hour target: 10k pretrain samples, 500 val.
+num_samples: 10000
+num_samples_val: 500
+
+# Reproducibility
+deterministic: false
+seed: 42
+
+# Training stability enhancements
+use_warmup: true
+warmup_epochs: 5
+gradient_clip: 1.0
+use_amp: false
+pin_memory: false
+
+# Early stopping (applied to all stages)
+early_stopping:
+  patience: 5
+  min_delta: 1.0e-4
+  save_best_state: true
+
+# Pass/fail criteria for final evaluation reports.
+pass_criteria:
+  min_macro_auroc: 0.70
+  min_macro_auprc: 0.35
+  min_macro_f1: 0.30
+
+# Stage 3 defaults; override with --finetune_loss / --skip_alignment CLI flags.
+finetune_loss:
+  type: "bce"
+skip_alignment: false
+
+# Misc
+device: "cuda"
+checkpoint_dir: "./checkpoints"
+output_dir: "./outputs"

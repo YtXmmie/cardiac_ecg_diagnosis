@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+.venv/
+venv/
+
+# Checkpoints and model weights
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints_production/*.pt
+checkpoints_production/*.pth
+backups/
+!backups/*.md
+
+# Outputs
+outputs/
+outputs_production/
+
+# Data
+data/*.h5
+data/*.hdf5
+
+# Logs
+*.log
+pipeline_status.txt
+pipeline_status.txt.cur
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
+*.tar.gz
+*.7z
+*.rar
+
+# Paper assets generated
+paper_assets/
+
+# NVIDIA related
+NVIDIA Corporation/
+
+# Demo websites
+demo_website/
+
+# Tutorial
+tutorial/
+
+# PPT
+ppt/
+
+# Explainability generated outputs
+explainability/

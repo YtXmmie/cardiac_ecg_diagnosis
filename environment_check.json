@@ -1,0 +1,83 @@
+{
+  "python_version": "3.14.4 (main, Apr  8 2026, 04:02:31) [GCC 15.2.0]",
+  "versions": {
+    "torch": {
+      "expected": "2.12.1",
+      "actual": "2.12.1",
+      "ok": true
+    },
+    "torchvision": {
+      "expected": "0.27.1",
+      "actual": "0.27.1",
+      "ok": true
+    },
+    "h5py": {
+      "expected": "3.16.0",
+      "actual": "3.16.0",
+      "ok": true
+    },
+    "numpy": {
+      "expected": "2.4.6",
+      "actual": "2.4.6",
+      "ok": true
+    },
+    "scikit-learn": {
+      "expected": "1.9.0",
+      "actual": "1.9.0",
+      "ok": true
+    },
+    "PyYAML": {
+      "expected": "6.0.3",
+      "actual": "6.0.3",
+      "ok": true
+    }
+  },
+  "cuda": {
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "device_count": 1
+  },
+  "data": {
+    "pretrain_ecg_train": {
+      "path": "/home/test/mimic_data/pretrain_ecg_train.h5",
+      "exists": true
+    },
+    "train_matched": {
+      "path": "/home/test/mimic_data/train_matched.h5",
+      "exists": true
+    },
+    "val_matched": {
+      "path": "/home/test/mimic_data/val_matched.h5",
+      "exists": true
+    },
+    "test_matched": {
+      "path": "/home/test/mimic_data/test_matched.h5",
+      "exists": true
+    },
+    "train_matched.ecg": {
+      "exists": true,
+      "shape": [
+        44628,
+        12,
+        1000
+      ]
+    },
+    "train_matched.images": {
+      "exists": true,
+      "shape": [
+        44628,
+        3,
+        224,
+        224
+      ]
+    },
+    "train_matched.labels": {
+      "exists": true,
+      "shape": [
+        44628,
+        5
+      ]
+    }
+  },
+  "overall_ok": true
+}

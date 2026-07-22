@@ -1,0 +1,104 @@
+# CXR teacher full-speed test config (one epoch, no other stages)
+
+data_dir: "D:/MIMIC"
+pretrain_ecg_train: "D:/MIMIC/pretrain_ecg_train.h5"
+pretrain_ecg_val: "D:/MIMIC/pretrain_ecg_val.h5"
+train_matched: "D:/MIMIC/train_matched_rechunked.h5"
+val_matched: "D:/MIMIC/val_matched_rechunked.h5"
+test_matched: "D:/MIMIC/test_matched_rechunked.h5"
+pretrain_ecg_train_shards: "D:/MIMIC/pretrain_ecg_train_shards"
+
+ecg_key: "ecg"
+cxr_key: "images"
+label_key: "labels"
+
+fs: 500
+signal_length: 1000
+ecg_input_channels: 12
+cxr_input_size: 224
+num_classes: 5
+
+ecg_encoder:
+  strategy: "contrastive"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+
+ecg_encoder_mae:
+  strategy: "mae"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+
+cxr_encoder:
+  backbone: "resnet50"
+  pretrained: true
+  feature_dim: 512
+
+ecg_proj:
+  input_dim: 512
+  hidden_dim: 256
+  output_dim: 128
+
+cxr_proj:
+  input_dim: 512
+  hidden_dim: 256
+  output_dim: 128
+
+classifier:
+  input_dim: 512
+  num_classes: 5
+  dropout: 0.3
+
+mae:
+  img_size: [12, 1000]
+  patch_size: [1, 20]
+  embed_dim: 768
+  encoder_depth: 12
+  encoder_num_heads: 12
+  decoder_embed_dim: 512
+  decoder_depth: 8
+  decoder_num_heads: 16
+  mask_ratio: 0.75
+
+prototype_loss:
+  num_classes: 5
+  feature_dim: 128
+  temperature: 0.07
+
+temperature: 0.07
+ahnp_beta: 1.0
+
+ecg_contrastive_epochs: 0
+mae_epochs: 0
+cxr_pretrain_epochs: 1
+alignment_epochs: 0
+finetune_epochs: 0
+
+ecg_pretrain_lr: 1.0e-3
+mae_lr: 1.5e-4
+cxr_pretrain_lr: 1.0e-4
+alignment_lr: 1.0e-4
+finetune_lr: 5.0e-5
+
+batch_size: 32
+num_workers: 4
+prefetch_factor: 2
+
+use_shards: true
+shard_size: 5000
+
+num_samples: null
+
+seed: 42
+device: "cuda"
+checkpoint_dir: "./checkpoints"
+output_dir: "./outputs"

@@ -1,0 +1,24 @@
+# Locked dependency versions for reproducibility.
+# Install with:
+#   python -m venv .venv
+#   .\.venv\Scripts\activate
+#   pip install -r requirements.txt
+#
+# For CUDA 12.6 (the version used to generate these locks), PyTorch wheels must
+# come from the CUDA wheel index. If `pip install -r requirements.txt` fails for
+# torch/torchvision, run setup_env.ps1 or:
+#   pip install torch==2.12.1+cu126 torchvision==0.27.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+
+torch==2.12.1
+torchvision==0.27.1
+h5py==3.16.0
+numpy==2.4.6
+scipy==1.18.0
+scikit-learn==1.9.0
+matplotlib==3.11.0
+seaborn==0.13.2
+umap-learn==0.5.12
+tqdm==4.68.3
+PyYAML==6.0.3
+pandas==3.0.3
+streamlit==1.58.0

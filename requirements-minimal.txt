@@ -1,0 +1,16 @@
+# Minimum dependency versions (fallback / development only).
+# For the final reproducible run, use requirements.txt which pins exact versions.
+
+torch>=2.0.0
+torchvision>=0.15.0
+h5py>=3.8.0
+numpy>=1.24.0
+scipy>=1.10.0
+scikit-learn>=1.2.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+umap-learn>=0.5.3
+tqdm>=4.65.0
+PyYAML>=6.0
+pandas>=2.0.0
+streamlit>=1.25.0

@@ -1,0 +1,111 @@
+ahnp_beta: 1.0
+alignment_epochs: 40
+alignment_lr: 0.0001
+batch_size: 32
+checkpoint_dir: ./checkpoints
+class_names:
+- Cardiomegaly
+- Effusion
+- Edema
+- Atelectasis
+- Consolidation
+classifier:
+  dropout: 0.3
+  input_dim: 256
+  num_classes: 5
+cxr_encoder:
+  backbone: resnet50
+  feature_dim: 512
+  pretrained: true
+cxr_input_size: 224
+cxr_key: images
+cxr_pretrain_epochs: 40
+cxr_pretrain_lr: 0.0001
+cxr_proj:
+  hidden_dim: 128
+  input_dim: 512
+  output_dim: 64
+data_dir: /home/test/mimic_data
+deterministic: true
+device: cuda
+early_stopping:
+  min_delta: 0.0001
+  patience: 7
+  save_best_state: true
+ecg_contrastive_epochs: 40
+ecg_encoder:
+  depth: 12
+  embed_dim: 768
+  feature_dim: 512
+  input_channels: 12
+  num_heads: 12
+  patch_size: 20
+  signal_length: 1000
+  strategy: contrastive
+ecg_encoder_mae:
+  depth: 6
+  embed_dim: 384
+  feature_dim: 256
+  input_channels: 12
+  num_heads: 6
+  patch_size: 50
+  signal_length: 1000
+  strategy: mae
+ecg_input_channels: 12
+ecg_key: ecg
+ecg_pretrain_lr: 0.001
+ecg_proj:
+  hidden_dim: 128
+  input_dim: 256
+  output_dim: 64
+finetune_epochs: 50
+finetune_lr: 5.0e-05
+fs: 500
+gpu_augmentation: true
+gradient_clip: 1.0
+label_key: labels
+mae:
+  decoder_depth: 4
+  decoder_embed_dim: 256
+  decoder_num_heads: 8
+  embed_dim: 384
+  encoder_depth: 6
+  encoder_num_heads: 6
+  img_size:
+  - 12
+  - 1000
+  mask_ratio: 0.75
+  patch_size:
+  - 1
+  - 50
+mae_epochs: 40
+mae_lr: 0.00015
+num_classes: 5
+num_samples: null
+num_samples_val: null
+num_workers: 0
+output_dir: ./outputs
+pass_criteria:
+  min_macro_auprc: 0.35
+  min_macro_auroc: 0.7
+  min_macro_f1: 0.3
+pin_memory: false
+prefetch_factor: 8
+pretrain_ecg_train: /home/test/mimic_data/pretrain_ecg_train.h5
+pretrain_ecg_train_shards: /home/test/mimic_data/pretrain_ecg_train_shards_nocomp
+pretrain_ecg_val: /home/test/mimic_data/pretrain_ecg_val.h5
+prototype_loss:
+  feature_dim: 64
+  num_classes: 5
+  temperature: 0.07
+seed: 42
+shard_size: 5000
+signal_length: 1000
+temperature: 0.07
+test_matched: /home/test/mimic_data/test_matched.h5
+train_matched: /home/test/mimic_data/train_matched.h5
+use_amp: true
+use_shards: true
+use_warmup: true
+val_matched: /home/test/mimic_data/val_matched.h5
+warmup_epochs: 5

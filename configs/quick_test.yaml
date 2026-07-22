@@ -1,0 +1,139 @@
+# Quick test config: small model, few samples, few epochs.
+# Use this to verify the pipeline runs on real data quickly.
+
+# Inherit from default.yaml (manual copy for simplicity)
+data_dir: "/home/test/mimic_data"
+pretrain_ecg_train: "/home/test/mimic_data/pretrain_ecg_train.h5"
+pretrain_ecg_val: "/home/test/mimic_data/pretrain_ecg_val.h5"
+pretrain_ecg_train_shards: "/home/test/mimic_data/pretrain_ecg_train_shards_nocomp"
+train_matched: "/home/test/mimic_data/train_matched.h5"
+val_matched: "/home/test/mimic_data/val_matched.h5"
+test_matched: "/home/test/mimic_data/test_matched.h5"
+
+ecg_key: "ecg"
+cxr_key: "images"
+label_key: "labels"
+
+fs: 500
+signal_length: 1000
+ecg_input_channels: 12
+cxr_input_size: 224
+num_classes: 5
+
+# Small model for quick test
+ecg_encoder:
+  strategy: "contrastive"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 128
+  depth: 2
+  num_heads: 4
+  feature_dim: 128
+
+ecg_encoder_mae:
+  strategy: "mae"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 128
+  depth: 2
+  num_heads: 4
+  feature_dim: 128
+
+cxr_encoder:
+  backbone: "resnet50"
+  pretrained: false
+  feature_dim: 128
+
+ecg_proj:
+  input_dim: 128
+  hidden_dim: 64
+  output_dim: 32
+
+cxr_proj:
+  input_dim: 128
+  hidden_dim: 64
+  output_dim: 32
+
+classifier:
+  input_dim: 128
+  num_classes: 5
+  dropout: 0.3
+
+mae:
+  img_size: [12, 1000]
+  patch_size: [1, 20]
+  embed_dim: 128
+  encoder_depth: 2
+  encoder_num_heads: 4
+  decoder_embed_dim: 64
+  decoder_depth: 2
+  decoder_num_heads: 4
+  mask_ratio: 0.75
+
+prototype_loss:
+  num_classes: 5
+  feature_dim: 32
+  temperature: 0.07
+
+temperature: 0.07
+ahnp_beta: 1.0
+
+ecg_contrastive_epochs: 1
+mae_epochs: 1
+cxr_pretrain_epochs: 1
+alignment_epochs: 1
+finetune_epochs: 1
+
+ecg_pretrain_lr: 1.0e-3
+mae_lr: 1.5e-4
+cxr_pretrain_lr: 1.0e-4
+alignment_lr: 1.0e-4
+finetune_lr: 5.0e-5
+
+batch_size: 192
+num_workers: 4
+prefetch_factor: 2
+
+use_shards: true
+shard_size: 5000
+
+# Limit samples for quick testing
+num_samples: 8192
+num_samples_val: null
+
+class_names:
+  - "Cardiomegaly"
+  - "Effusion"
+  - "Edema"
+  - "Atelectasis"
+  - "Consolidation"
+
+# Reproducibility
+deterministic: true
+seed: 42
+
+# Training stability enhancements
+use_warmup: true
+warmup_epochs: 0
+gradient_clip: 1.0
+use_amp: true
+gpu_augmentation: true
+pin_memory: true
+
+# Early stopping
+early_stopping:
+  patience: 2
+  min_delta: 1.0e-4
+  save_best_state: true
+
+# Pass/fail criteria for final evaluation reports
+pass_criteria:
+  min_macro_auroc: 0.55
+  min_macro_auprc: 0.20
+  min_macro_f1: 0.20
+
+device: "cuda"
+checkpoint_dir: "./checkpoints"
+output_dir: "./outputs"

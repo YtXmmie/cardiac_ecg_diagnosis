@@ -1,0 +1,142 @@
+# Demo config: full model, minimal epochs/samples for fast end-to-end pipeline.
+# Generates independent artifacts under ./checkpoints_demo and ./outputs_demo
+# so it does not overwrite final-report checkpoints.
+
+# Data paths
+data_dir: "D:/MIMIC"
+pretrain_ecg_train: "D:/MIMIC/pretrain_ecg_train.h5"
+pretrain_ecg_val: "D:/MIMIC/pretrain_ecg_val.h5"
+pretrain_ecg_train_shards: "D:/MIMIC/pretrain_ecg_train_shards"
+train_matched: "D:/MIMIC/train_matched_rechunked.h5"
+val_matched: "D:/MIMIC/val_matched_rechunked.h5"
+test_matched: "D:/MIMIC/test_matched_rechunked.h5"
+
+# Data keys
+ecg_key: "ecg"
+cxr_key: "images"
+label_key: "labels"
+
+# Data dimensions
+fs: 500
+signal_length: 1000
+ecg_input_channels: 12
+cxr_input_size: 224
+num_classes: 5
+
+# Model architecture (same as final report)
+ecg_encoder:
+  strategy: "contrastive"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+
+ecg_encoder_mae:
+  strategy: "mae"
+  input_channels: 12
+  signal_length: 1000
+  patch_size: 20
+  embed_dim: 768
+  depth: 12
+  num_heads: 12
+  feature_dim: 512
+
+cxr_encoder:
+  backbone: "resnet50"
+  pretrained: true
+  feature_dim: 512
+
+ecg_proj:
+  input_dim: 512
+  hidden_dim: 256
+  output_dim: 128
+
+cxr_proj:
+  input_dim: 512
+  hidden_dim: 256
+  output_dim: 128
+
+classifier:
+  input_dim: 512
+  num_classes: 5
+  dropout: 0.3
+
+mae:
+  img_size: [12, 1000]
+  patch_size: [1, 20]
+  embed_dim: 768
+  encoder_depth: 12
+  encoder_num_heads: 12
+  decoder_embed_dim: 512
+  decoder_depth: 8
+  decoder_num_heads: 16
+  mask_ratio: 0.75
+
+prototype_loss:
+  num_classes: 5
+  feature_dim: 128
+  temperature: 0.07
+
+temperature: 0.07
+ahnp_beta: 1.0
+
+# Minimal epochs for demo
+ecg_contrastive_epochs: 2
+mae_epochs: 2
+cxr_pretrain_epochs: 2
+alignment_epochs: 2
+finetune_epochs: 3
+
+ecg_pretrain_lr: 1.0e-3
+mae_lr: 1.5e-4
+cxr_pretrain_lr: 1.0e-4
+alignment_lr: 1.0e-4
+finetune_lr: 5.0e-5
+
+batch_size: 32
+num_workers: 4
+prefetch_factor: 2
+
+use_shards: true
+shard_size: 5000
+
+# Limit samples for fast demo (256/512). Use 512 for more stable metrics.
+num_samples: 512
+num_samples_val: null
+
+class_names:
+  - "Cardiomegaly"
+  - "Effusion"
+  - "Edema"
+  - "Atelectasis"
+  - "Consolidation"
+
+# Reproducibility
+deterministic: true
+seed: 42
+
+# Training stability enhancements
+use_warmup: true
+warmup_epochs: 1
+gradient_clip: 1.0
+use_amp: false
+pin_memory: true
+
+# Early stopping
+early_stopping:
+  patience: 3
+  min_delta: 1.0e-4
+  save_best_state: true
+
+# Pass/fail criteria for final evaluation reports
+pass_criteria:
+  min_macro_auroc: 0.65
+  min_macro_auprc: 0.30
+  min_macro_f1: 0.25
+
+device: "cuda"
+checkpoint_dir: "./checkpoints_demo"
+output_dir: "./outputs_demo"
